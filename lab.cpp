@@ -18,7 +18,6 @@ T read_number(const string& prompt, T lo, T hi)
     cin.ignore(numeric_limits<streamsize>::max(),'\n');
     return value;
 }
-
 string read_line(const string& prompt)
 {
     string s;
@@ -26,6 +25,7 @@ string read_line(const string& prompt)
     while (s.empty()) getline(cin, s);
     return s;
 }
+
 void print_menu()
 {
     cout << "Выберите опцию\n"
@@ -39,6 +39,15 @@ void print_menu()
          << "0 - Выйти из программы";
 }
 
+struct PIPE
+{   
+    string name;
+    double pipe_length = 0;
+    double pipe_diam = 0;
+    bool pipe_tech = false;
+    bool is_created = false;
+    int id;
+};
 struct CS
 {   
     string name;
@@ -48,6 +57,62 @@ struct CS
     bool is_created = false;
 };
 
+class pipeManager
+{
+    private:
+        unordered_map<int, PIPE> pipe_registry;
+
+        int next_id = 1;
+    public:
+        void create_pipe()
+        {   
+            PIPE new_pipe;
+            int current_id = next_id;
+            new_pipe.name = read_line("Задайте имя трубы:");
+            new_pipe.pipe_length = read_number("Задайте длину трубы:", 1, INT_MAX);
+            new_pipe.pipe_diam = read_number("Задайте диаметр трубы:", 1, INT_MAX);
+            int isBreak = read_number("В работе ли труба?\nВыберите\n0 - если труба в ремонте\n1 - если труба работоспособна", 0, 1);
+            new_pipe.pipe_tech = (isBreak == 1);    
+            new_pipe.is_created = true;
+            new_pipe.id = current_id;
+            pipe_registry[current_id] = new_pipe;
+            next_id ++;
+            cout << "Труба " << new_pipe.name << " задана\n Её id :" << new_pipe.id << endl;
+        }
+        void edit_pipe(int pipe_id)
+        {
+            auto it = pipe_registry.find(pipe_id);
+            if (it == pipe_registry.end()) 
+            {
+                cout << "Ошибка. Трубы с таким id нет.";
+                return;
+            }
+            PIPE& editing_pipe = it->second;
+            while (true)
+            {
+                int check = read_number("Выберите, что вы хотите отредактировать\n1 - в ремонте ли труба\n0 - закончить редактирование", 0, 1);
+                if (check == 0) break;
+                int isBreak = read_number("Выберете 0 - если труба в ремонте, 1 - если труба работоспособна", 0, 1);
+                editing_pipe.pipe_tech = (isBreak == 1);
+            }
+            cout << "Труба " << editing_pipe.name <<" с id " << pipe_id <<" отредактирована" << endl;      
+        }
+        void show_pipe(int pipe_id)
+        {
+            auto it = pipe_registry.find(pipe_id);
+            if(it == pipe_registry.end())
+            {
+                cout << "Ошибка. Трубы с таким id нет.";
+                return;
+            }
+            const PIPE& current_pipe = it->second;
+            cout << "Название трубы - " << current_pipe.name << endl;
+            cout << "Диаметр трубы - " << current_pipe.pipe_diam << endl;
+            cout << "Длина трубы - " << current_pipe.pipe_length << endl;
+            cout << (current_pipe.pipe_tech? "Труба в работе" : "Труба не работает") << endl;
+            cout << "ID трубы - " << current_pipe.id << endl;
+        }
+};
 void settings_cs(CS& cs)
 {
     cs.name = read_line("Задайте имя КС:");
@@ -87,15 +152,6 @@ void show_cs(const CS& cs)
     cout << "Кол-во цехов в работе - " << cs.num_on_workshops << endl;
     cout << "Характеристика КС - " << cs.station_class << endl;
 }
-
-struct PIPE
-{   
-    string name;
-    double pipe_length = 0;
-    double pipe_diam = 0;
-    bool pipe_tech = false;
-    bool is_created = false;
-};
 
 void settings_pipe(PIPE& pipe)
 {
@@ -261,6 +317,7 @@ int main()
 {
     PIPE pipe;
     CS cs;
+    pipeManager manager;
     while (true)
     {
         print_menu();
@@ -268,7 +325,7 @@ int main()
         switch (option)
         {
         case 1:
-            settings_pipe(pipe);          break;
+            manager.create_pipe();        break;
         case 2:
             edit_pipe(pipe);              break;
         case 3:
