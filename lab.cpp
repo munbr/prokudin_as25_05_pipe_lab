@@ -55,6 +55,7 @@ struct CS
     int num_on_workshops = 0;
     string station_class;
     bool is_created = false;
+    int id;
 };
 
 class pipeManager
@@ -113,6 +114,66 @@ class pipeManager
             cout << "ID трубы - " << current_pipe.id << endl;
         }
 };
+
+class csManager
+{
+    private:
+        unordered_map<int, CS> cs_registry;
+
+        int next_id = 0;
+    public:
+        void create_cs()
+        {   
+            CS new_cs;
+            int current_id;
+            current_id = next_id;
+            new_cs.name = read_line("Задайте имя КС:");
+            new_cs.num_workshops = read_number("Задайте кол-во цехов:", 1, INT_MAX);
+            new_cs.num_on_workshops = read_number("Выберите сколько цехов в работе:", 0, new_cs.num_workshops);
+            new_cs.station_class = read_line("Задайте характеристику КС:");
+            new_cs.is_created = true;
+            new_cs.id = current_id;
+            cs_registry[current_id] = new_cs;
+            next_id ++;
+            cout <<  "КС " << new_cs.name << " задана. Её ID: " << new_cs.id << endl;
+        }
+        void edit_cs(int cs_id)
+        {
+            auto it = cs_registry.find(cs_id);
+            if (it == cs_registry.end())
+            {
+                cout << "КС с таким ID не создана" << endl;
+                return;
+            }
+            CS& edditing_cs = it -> second;
+            while (true)
+            {
+                int check = read_number("Выберите, что вы хотите отредактировать?\n 1 - сколько цехов в работе\n 0 - выйти из редактирования\n", 0, 1);
+                if (check == 0) break;
+                int isWorking = read_number("Введите количество цехов в работе", 0, edditing_cs.num_workshops);
+                edditing_cs.num_on_workshops = isWorking;
+            }
+            cout << "КС с ID " << cs_id << " отредактирована";
+
+        }
+        void show_cs(int cs_id)
+        {
+            auto it = cs_registry.find(cs_id);
+            if (it == cs_registry.end())
+            {
+                cout << "КС с таким ID не найдена" << endl;
+                return;
+            }
+            const CS& current_cs = it -> second;   
+            cout << "Название КС: " << current_cs.name << endl;
+            cout << "Количество цехов: " << current_cs.num_workshops << endl;
+            cout << "Количество цехов в работе: " << current_cs.num_on_workshops << endl;
+            cout << "Класс КС: " << current_cs.station_class << endl;
+            cout << "ID трубы: " << current_cs.id << endl;
+        }
+
+};
+
 void settings_cs(CS& cs)
 {
     cs.name = read_line("Задайте имя КС:");
