@@ -169,7 +169,7 @@ class csManager
             cout << "Количество цехов: " << current_cs.num_workshops << endl;
             cout << "Количество цехов в работе: " << current_cs.num_on_workshops << endl;
             cout << "Класс КС: " << current_cs.station_class << endl;
-            cout << "ID трубы: " << current_cs.id << endl;
+            cout << "ID КС: " << current_cs.id << endl;
         }
 
 };
