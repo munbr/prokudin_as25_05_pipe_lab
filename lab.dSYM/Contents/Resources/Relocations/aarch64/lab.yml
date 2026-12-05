@@ -1,5 +1,5 @@
 ---
 triple:          'arm64-apple-darwin'
-binary-path:     '/Users/macbook/Documents/GitHub/pipe_lab/lab'
+binary-path:     lab
 relocations:     []
 ...
